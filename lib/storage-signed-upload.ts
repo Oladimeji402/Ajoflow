@@ -40,3 +40,17 @@ export function getPublicObjectUrl(bucket: string, path: string): string {
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
 }
+
+/**
+ * True only for a public URL of an object inside this user's own folder of the given bucket.
+ * Used to stop users attaching arbitrary external links (phishing, javascript:, tracking pixels) to records that staff will open.
+ */
+export function isOwnBucketUrl(url: string, bucket: string, userId: string): boolean {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return false;
+  const prefix = `${base.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${userId}/`;
+  if (!url.startsWith(prefix)) return false;
+  const rest = url.slice(prefix.length);
+  // single file name: no nested paths, no traversal, no query/fragment tricks
+  return /^[A-Za-z0-9._-]+\.(jpg|png|pdf)$/.test(rest) && !rest.includes("..");
+}

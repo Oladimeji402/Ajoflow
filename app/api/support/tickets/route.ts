@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isOwnBucketUrl } from '@/lib/storage-signed-upload';
 
 const createTicketSchema = z.object({
     category: z.enum(['payment', 'payout', 'account', 'savings', 'technical', 'other']),
     subject: z.string().min(3).max(100),
     description: z.string().min(10).max(1000),
     transactionRef: z.string().optional().nullable(),
-    attachments: z.array(z.string()).optional(),
+    attachments: z.array(z.string().max(500)).max(3).optional(),
 });
 
 function generateCaseNumber() {
@@ -81,6 +82,13 @@ export async function POST(request: Request) {
                 { error: parsed.error.issues[0]?.message || 'Invalid request data' },
                 { status: 400 }
             );
+        }
+
+        // Attachments must be files this user uploaded through our verified upload endpoint. Reject anything else.
+        for (const url of parsed.data.attachments ?? []) {
+            if (!isOwnBucketUrl(url, 'support-attachments', user.id)) {
+                return NextResponse.json({ error: 'Invalid attachment.' }, { status: 400 });
+            }
         }
 
         const caseNumber = generateCaseNumber();

@@ -15,6 +15,7 @@ import {
     Target,
     CreditCard,
     MessageSquare,
+    Users,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -93,6 +94,10 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         { name: 'Passbook', icon: <BookOpen size={20} />, path: '/passbook' },
         { name: 'Settings', icon: <Settings size={20} />, path: '/settings' },
     ];
+    // Cooperatives is a UI preview; hidden unless the flag is set.
+    if (process.env.NEXT_PUBLIC_COOPERATIVES_PREVIEW === 'true') {
+        navItems.splice(5, 0, { name: 'Cooperatives', icon: <Users size={20} />, path: '/cooperatives' });
+    }
 
     // Mobile: Savings replaces Activity in the center (primary) slot.
     const mobileNavItems = [

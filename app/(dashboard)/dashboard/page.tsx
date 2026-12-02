@@ -199,10 +199,12 @@ export default function DashboardPage() {
     const setupIncomplete = setupItems.some((item) => !item.done);
     const setupDone = setupItems.filter((item) => item.done).length;
 
+    const showCooperatives = process.env.NEXT_PUBLIC_COOPERATIVES_PREVIEW === 'true';
     const quickActions = [
         { href: '/pay', icon: CreditCard, label: 'Pay Now' },
         { href: '/savings', icon: Target, label: 'Savings' },
         { href: '/passbook', icon: BookOpen, label: 'Passbook' },
+        ...(showCooperatives ? [{ href: '/cooperatives', icon: Landmark, label: 'Cooperatives' }] : []),
     ];
 
     return (
@@ -265,9 +267,9 @@ export default function DashboardPage() {
                 </div>
             </section>
 
-            {/* Three quick actions */}
+            {/* Quick actions */}
             <section className="rounded-3xl border border-slate-200 bg-white px-3 py-4">
-                <div className="grid grid-cols-3 gap-1">
+                <div className={`grid gap-1 ${quickActions.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
                     {quickActions.map(({ href, icon: Icon, label }) => (
                         <Link
                             key={label}
