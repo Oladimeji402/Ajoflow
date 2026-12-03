@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { badRequestResponse, requireUser, serverErrorResponse } from "@/lib/api/auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const patchSchema = z.object({
   status: z.enum(["active", "paused", "cancelled"]).optional(),
@@ -81,7 +82,8 @@ export async function PATCH(request: Request, context: Context) {
     const parsed = patchSchema.safeParse(body);
     if (!parsed.success) return badRequestResponse(parsed.error.issues[0]?.message ?? "Validation failed.");
 
-    const { data, error } = await auth.supabase
+    // Server client, scoped to the signed-in user's own row.
+    const { data, error } = await createSupabaseAdminClient()
       .from("savings_schemes")
       .update(parsed.data)
       .eq("id", id)

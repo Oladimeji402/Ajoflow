@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { badRequestResponse, requireUser, serverErrorResponse } from "@/lib/api/auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const createSchema = z.object({
   name: z.string().min(1).max(100).optional(), // Make name optional
@@ -66,7 +67,8 @@ export async function POST(request: Request) {
     // Auto-generate standard name if not provided
     const schemeName = name?.trim() || `General ${frequency.charAt(0).toUpperCase() + frequency.slice(1)} Savings`;
 
-    const { data, error } = await auth.supabase
+    // Written with the server client: users have no direct write access to this table. user_id is always the signed-in user.
+    const { data, error } = await createSupabaseAdminClient()
       .from("savings_schemes")
       .insert({
         user_id: auth.user.id,
