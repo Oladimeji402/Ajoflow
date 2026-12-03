@@ -45,7 +45,7 @@ export default function MembersPage() {
             const res = await fetch(`/api/coop/${id}/members`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
             const json = await res.json();
             if (!res.ok) throw new Error(json.error ?? 'That did not work.');
-            showToast(ok, { type: 'success' });
+            showToast(json?.data?.pending ? 'Sent to another officer for approval. The role changes once they approve.' : ok, { type: 'success' });
             await Promise.all([reload(), dues.reload()]);
         } catch (e) { showToast(e instanceof Error ? e.message : 'That did not work.', { type: 'error' }); await Promise.all([reload(), dues.reload()]); }
         finally { setBusy(null); }
@@ -111,6 +111,30 @@ export default function MembersPage() {
                             ))}
                         </Rows>
                     )}
+                </Section>
+            )}
+
+            {canManage && (data?.roleRequests.length ?? 0) > 0 && (
+                <Section title={`Role changes waiting (${data!.roleRequests.length})`} hint="A second officer must approve every role change." flush>
+                    <Rows>
+                        {data!.roleRequests.map((q) => {
+                            const mineOrAbout = q.requestedBy === data!.me || q.userId === data!.me;
+                            return (
+                                <Row key={q.id} className="flex items-center justify-between gap-4">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-brand-navy">{q.userName}: {ROLE_LABELS[q.fromRole as CoopRole] ?? q.fromRole} to {ROLE_LABELS[q.toRole as CoopRole] ?? q.toRole}</p>
+                                        <p className="text-xs text-slate-500">Asked by {q.requestedBy === data!.me ? 'you' : q.requestedByName}</p>
+                                    </div>
+                                    {mineOrAbout ? <span className="shrink-0 text-xs text-slate-400">Another officer decides</span> : (
+                                        <div className="flex shrink-0 gap-4">
+                                            <button className={link} disabled={busy !== null} onClick={() => void act(`ra${q.id}`, { action: 'approve_role_change', requestId: q.id }, 'Role change approved')}>Approve</button>
+                                            <button className="text-[13px] font-semibold text-slate-500 hover:text-red-600 disabled:text-slate-300" disabled={busy !== null} onClick={() => void act(`rd${q.id}`, { action: 'decline_role_change', requestId: q.id }, 'Role change declined')}>Decline</button>
+                                        </div>
+                                    )}
+                                </Row>
+                            );
+                        })}
+                    </Rows>
                 </Section>
             )}
 

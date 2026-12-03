@@ -35,6 +35,7 @@ export function usePayData(id: string) {
 
 export type Summary = {
     me: string;
+    roleRequests: { id: string; userId: string; userName: string; fromRole: string; toRole: string; requestedBy: string; requestedByName: string; createdAt: string }[];
     memberCount: number;
     pendingCount: number;
     recordedTotal: number;

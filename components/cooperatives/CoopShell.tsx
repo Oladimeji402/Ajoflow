@@ -64,6 +64,13 @@ export function CoopShell({ children }: { children: ReactNode }) {
                     This application was not approved{coop.rejectionReason ? `: ${coop.rejectionReason}` : '.'} You can register again with corrected documents.
                 </Note>
             )}
+            {coop.verification === 'changes_requested' && (
+                <Note tone="warn">
+                    The reviewer asked for changes{coop.reviewNote ? `: ${coop.reviewNote}` : '.'}{' '}
+                    {coop.myRole === 'admin' && !pathname.startsWith(`${base}/update`) && <Link href={`${base}/update`} className="font-semibold text-brand-primary hover:underline">Update your documents</Link>}
+                </Note>
+            )}
+            {coop.verification === 'changes_requested' && pathname.startsWith(`${base}/update`) && children}
             {coop.verification === 'frozen' && <Note tone="bad">This cooperative is frozen. New payments are paused. Contact AjoFlow support.</Note>}
 
             {coop.verification === 'verified' && (

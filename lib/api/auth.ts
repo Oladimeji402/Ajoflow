@@ -44,6 +44,12 @@ export async function requireAdmin() {
 }
 
 export function serverErrorResponse(error?: unknown) {
+  // A frozen wallet is refused by the database itself (any spend path). Say so plainly instead of a generic error.
+  const message = typeof error === "object" && error !== null && "message" in error ? String((error as { message: unknown }).message) : "";
+  if (message.includes("wallet_frozen")) {
+    return NextResponse.json({ error: "Your wallet is frozen. Please contact support.", code: "WALLET_FROZEN" }, { status: 403 });
+  }
+
   if (error) {
     console.error("Server error:", error);
   }

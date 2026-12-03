@@ -53,7 +53,7 @@ export async function GET() {
 
     const { data: groups, error: groupsError } = await auth.supabase
       .from("coop_groups")
-      .select("id, name, registration_no, state, status, rejection_reason, plan_name, plan_amount, plan_frequency, due_day, bank_name, bank_account_no, bank_account_name")
+      .select("id, name, registration_no, state, status, rejection_reason, review_note, plan_name, plan_amount, plan_frequency, due_day, bank_name, bank_account_no, bank_account_name")
       .in("id", ids);
     if (groupsError) return serverErrorResponse(groupsError);
 

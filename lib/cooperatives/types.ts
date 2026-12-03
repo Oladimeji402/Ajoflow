@@ -17,8 +17,9 @@ export type Cooperative = {
     name: string;
     registrationNo: string;
     state: string;
-    verification: 'verified' | 'pending' | 'frozen' | 'rejected';
+    verification: 'verified' | 'pending' | 'frozen' | 'rejected' | 'changes_requested';
     rejectionReason?: string | null;
+    reviewNote?: string | null;
     plan: { name: string; amount: number; frequency: 'Weekly' | 'Monthly'; dueDay: string };
     bank: { bankName: string; accountNumber: string; accountName: string };
     myRole: CoopRole;

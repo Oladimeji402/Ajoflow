@@ -66,7 +66,7 @@ export function Status({ tone, children }: { tone: 'green' | 'amber' | 'slate' |
     );
 }
 
-export function Verified({ verified, status }: { verified?: boolean; status?: 'verified' | 'pending' | 'frozen' | 'rejected' }) {
+export function Verified({ verified, status }: { verified?: boolean; status?: 'verified' | 'pending' | 'frozen' | 'rejected' | 'changes_requested' }) {
     const st = status ?? (verified ? 'verified' : 'pending');
     if (st === 'verified') {
         return (
@@ -75,10 +75,10 @@ export function Verified({ verified, status }: { verified?: boolean; status?: 'v
             </span>
         );
     }
-    const label = st === 'rejected' ? 'Not approved' : st === 'frozen' ? 'Frozen' : 'Awaiting verification';
-    const dot = st === 'pending' ? 'bg-amber-500' : 'bg-red-500';
+    const label = st === 'rejected' ? 'Not approved' : st === 'frozen' ? 'Frozen' : st === 'changes_requested' ? 'Changes needed' : 'Awaiting verification';
+    const dot = st === 'pending' || st === 'changes_requested' ? 'bg-amber-500' : 'bg-red-500';
     return (
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${st === 'pending' ? 'text-amber-700' : 'text-red-700'}`}>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${st === 'pending' || st === 'changes_requested' ? 'text-amber-700' : 'text-red-700'}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden /> {label}
         </span>
     );

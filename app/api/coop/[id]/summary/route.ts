@@ -24,12 +24,13 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     if (!me || me.status !== "active") return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (!OFFICER_ROLES.has(me.role)) return NextResponse.json({ error: "Only officers can see this." }, { status: 403 });
 
-    const [{ data: members, error: mErr }, { data: contributions, error: cErr }] = await Promise.all([
+    const [{ data: members, error: mErr }, { data: contributions, error: cErr }, { data: roleReqs }] = await Promise.all([
       auth.supabase.from("coop_members")
         .select("user_id, display_name, member_no, role, status").eq("group_id", id).order("member_no", { ascending: true }),
       auth.supabase.from("coop_contributions")
         .select("id, member_id, amount, period_label, reference, created_at")
         .eq("group_id", id).order("created_at", { ascending: false }).limit(5000),
+      auth.supabase.from("coop_role_change_requests").select("id, user_id, from_role, to_role, requested_by, created_at").eq("group_id", id).eq("status", "pending"),
     ]);
     if (mErr || cErr) return serverErrorResponse(mErr ?? cErr);
 
@@ -48,6 +49,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({
       data: {
         me: auth.user.id,
+        roleRequests: (roleReqs ?? []).map((q) => ({ id: q.id, userId: q.user_id, userName: nameById.get(q.user_id) ?? "Member", fromRole: q.from_role, toRole: q.to_role, requestedBy: q.requested_by, requestedByName: nameById.get(q.requested_by) ?? "Officer", createdAt: q.created_at })),
         memberCount: (members ?? []).filter((m) => m.status === "active").length,
         pendingCount: (members ?? []).filter((m) => m.status === "pending").length,
         recordedTotal,

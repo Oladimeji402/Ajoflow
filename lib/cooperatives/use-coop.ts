@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Cooperative, CoopRole } from '@/lib/cooperatives/types';
 
 type ApiGroup = {
-    id: string; name: string; registration_no: string; state: string; status: string; rejection_reason?: string | null;
+    id: string; name: string; registration_no: string; state: string; status: string; rejection_reason?: string | null; review_note?: string | null;
     plan_name: string; plan_amount: number | string; plan_frequency: 'Weekly' | 'Monthly'; due_day: string;
     bank_name: string | null; bank_account_no: string | null; bank_account_name: string | null; myRole: CoopRole;
 };
@@ -15,8 +15,9 @@ function toView(g: ApiGroup): Cooperative {
         name: g.name,
         registrationNo: g.registration_no,
         state: g.state,
-        verification: g.status === 'active' ? 'verified' : g.status === 'frozen' ? 'frozen' : g.status === 'rejected' ? 'rejected' : 'pending',
+        verification: g.status === 'active' ? 'verified' : g.status === 'frozen' ? 'frozen' : g.status === 'rejected' ? 'rejected' : g.status === 'changes_requested' ? 'changes_requested' : 'pending',
         rejectionReason: g.rejection_reason ?? null,
+        reviewNote: g.review_note ?? null,
         plan: { name: g.plan_name, amount: Number(g.plan_amount), frequency: g.plan_frequency, dueDay: g.due_day },
         bank: { bankName: g.bank_name ?? '', accountNumber: g.bank_account_no ?? '', accountName: g.bank_account_name ?? '' },
         myRole: g.myRole,
