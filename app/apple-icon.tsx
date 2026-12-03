@@ -14,12 +14,13 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#0F1B2D",
-          color: "#F59F0C",
-          fontSize: 92,
-          fontWeight: 700,
         }}
       >
-        ₦
+        {/* The naira sign drawn as a shape. The text glyph is not in next/og's built-in font, and fetching one at build fails. */}
+        <svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="#F59F0C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 20V4l12 16V4" />
+          <path d="M3 10h18M3 14h18" />
+        </svg>
       </div>
     ),
     { ...size },
